@@ -10,9 +10,8 @@ import { resumeOnReturn, setPlaybackAudioSession } from "@/lib/therapy/ios";
 export type ElementId = "earth" | "water" | "wind" | "fire";
 export type ElementMix = Record<ElementId, number>; // 0 off, 0.5 soft, 1 strong
 
-// Water is a music clip rather than a synthesised texture: 0:12–0:27 of the
-// "How You Like That" instrumental, looped by the YouTube player (WaterPlayer.tsx).
-export const WATER_CLIP = { id: "ueE6uWPbo9Q", start: 12, end: 27, title: "How You Like That (instrumental)" };
+// Water is a music loop rather than a synthesised texture: an 8-bar region of
+// your water track, played in-app by WaterPlayer.tsx (see lib/tracks.ts).
 const silent: Layer = () => () => {};
 
 export const ELEMENTS: { id: ElementId; name: string; emoji: string; color: string; layer: Layer }[] = [
@@ -126,7 +125,7 @@ class ElementFx {
   }
 
   private level(el: ElementId, level: number, fade: number) {
-    if (el === "water") return; // the YouTube clip, handled by WaterPlayer
+    if (el === "water") return; // the track loop, handled by WaterPlayer
     const c = this.ctx!;
     let node = this.live.get(el);
     if (level > 0 && !node) {

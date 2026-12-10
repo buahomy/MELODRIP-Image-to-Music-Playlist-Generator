@@ -1,4 +1,4 @@
-// Building blocks for the Present sound library. Every layer is synthesised
+// Building blocks for the Soul sound library. Every layer is synthesised
 // live with Web Audio (no recordings): noise colours, water, weather, fire,
 // creatures, drones, bells and brainwave tones. A layer connects into `out`
 // and returns a function that stops it.

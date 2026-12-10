@@ -15,9 +15,9 @@ Melodrip started as a 2024 hackathon project that matched an image caption again
 - **Side-by-side results.** Your photo appears next to its caption and hashtags, followed by about 20 songs with album art. Each song shows a label for the source that suggested it, plus a one-line reason.
 - **Save to Spotify** creates the playlist in your Spotify account. **Copy Spotify Links** works for anyone: paste the links into a Spotify playlist on desktop.
 
-**Feel: Present** (formerly Relax; `/relax` redirects to `/present`)
-- **Two full-screen scenes.** Brought over from SoundPal. Open **Present** on the home screen and pick how you feel. *Headache / migraine* plays a singing-bowl drone, and a bell rings each time a golden wheel turns over a starfield. *Anxious / deep sleep* plays ocean swells and a lullaby over a sunken temple, each with its own volume slider, plus a 4-4-4-4 box breathing guide and a sleep timer that dims the screen and fades the sound out. All the audio is generated in the browser with the Web Audio API, so it needs no audio files, keys or network.
-- **A sound library in five sections.** *Emotional Struggles* (hand-picked Spotify playlists for anxiety, overthinking, burnout, grief, heartbreak, anger, loneliness and self-worth), *Stress & Anxiety Relief* (ocean breath, healing stream, cat purr, night rain, safe place, plus the Sunken Temple scene), *Meditation & Relaxation* (a deep-meditation playlist, singing bowls, chant, temple bells, zen garden, wind harp, plus the Singing Bowl scene), *Sound Therapy* (binaural beats by brainwave band, isochronic tones, 40 Hz, solfeggio) and *Sounds for Mother & Baby* (womb heartbeat, shusher, music-box lullabies, baby piano, pregnancy relaxation and meditation playlists). Synthesised sounds have a slider per layer, Drift, a sleep timer and volume, remembered per sound; Spotify and YouTube items play in their own embedded players in the same now-playing dock.
+**Feel: Soul** (formerly Relax and Soul; `/relax` and `/present` redirect to `/soul`)
+- **Two full-screen scenes.** Brought over from SoundPal. Open **Soul** on the home screen and pick how you feel. *Headache / migraine* plays a singing-bowl drone, and a bell rings each time a golden wheel turns over a starfield. *Anxious / deep sleep* plays ocean swells and a lullaby over a sunken temple, each with its own volume slider, plus a 4-4-4-4 box breathing guide and a sleep timer that dims the screen and fades the sound out. All the audio is generated in the browser with the Web Audio API, so it needs no audio files, keys or network.
+- **A sound library in five sections.** *Emotional Struggles* (hand-picked Spotify playlists for anxiety, overthinking, burnout, grief, heartbreak, anger, loneliness and self-worth), *Stress & Anxiety Relief* (ocean breath, healing stream, cat purr, night rain, safe place, plus the Sunken Temple scene), *Meditation & Relaxation* (a deep-meditation playlist, singing bowls, chant, temple bells, zen garden, wind harp, plus the Singing Bowl scene), *Sound Therapy* (binaural beats by brainwave band, isochronic tones, 40 Hz, solfeggio) and *Sounds for Mother & Baby* (womb heartbeat, shusher, music-box lullabies, baby piano, pregnancy relaxation and meditation playlists). Synthesised sounds have a slider per layer, Drift, a sleep timer and volume, remembered per sound; Spotify playlists play in an embedded Spotify player in the same now-playing dock.
 
 **Make: Beat Lab**
 - **A glowing pop-it drum ring.** Five rings of glowing bubbles (kick, snare, clap, open and closed hat) around 16 steps. Tap a bubble to pop it, tap the core to play. A light wedge sweeps with the playhead and every hit ripples. A step grid underneath mirrors the ring for precise editing, with mute and solo per drum, tempo, swing and volume.
@@ -26,16 +26,26 @@ Melodrip started as a 2024 hackathon project that matched an image caption again
 - The drum kit is synthesised live with Web Audio; no samples, keys or network needed.
 
 **Dive deeper**
-- Under **Make Playlist**, a crystal koi hovers over a glowing lotus pond (looping video, 3D koi drawn with three.js, its body bending in a swimming wave). Tap the water to make ripples and startle it; pick **Present**, **Beat Lab** or **Planets** and the koi dives in before the next page opens. The video and model (about 11 MB together) load only when the card scrolls into view and pause when it's off screen. The pond video, still and koi model are third-party assets loaded from their original hosts.
+- Under **Make Playlist**, a crystal koi hovers over a glowing lotus pond (looping video, 3D koi drawn with three.js, its body bending in a swimming wave). Tap the water to make ripples and startle it; pick **Soul**, **Beat Lab** or **Planets** and the koi dives in before the next page opens. The video and model (about 11 MB together) load only when the card scrolls into view and pause when it's off screen. The pond video, still and koi model are third-party assets loaded from their original hosts.
 
 - **Mood board.** Pick up to three colours for your mood, the feelings you have and your energy (drained to wired). The board fills with your colours and feeling stickers, then **Find my sound** ranks the library for you; tap a match to jump to it and play. Your colour suggests an element (blue → Water, red → Fire, green → Earth…) and your feelings suggest a frequency.
-- **For what you're doing.** *Meditation* opens a space scene: a glossy figure (its studio background keyed out on the GPU) floats among glittering, drifting stars while a simplified Nancy Grace Roman Space Telescope passes; pick intentions (breath, stillness, body scan, loving-kindness, sleep) and each adds a layer to 432 → 528 Hz tones. *Study* opens a gothic reading room inspired by Suzzallo-Allen Library and Hogwarts (stained-glass windows, green lamps, floating candles) with mixable library sounds, alpha focus beats, a 25/50-minute focus timer and two Spotify study playlists. *Memory Boost* plays the "Brain" playlist, *Creativity* plays "Past Life (Instrumental)" on YouTube, *Train Window* rides past four landscapes (lavender dusk, a mountain lake, snowy pines, a misty sunrise river) behind a gently bobbing carriage window, each with its own soundscape over the rails, and *Deep Sleep* plays delta tones.
+- **For what you're doing.** *Meditation* opens a space scene: a glossy figure (its studio background keyed out on the GPU) floats among glittering, drifting stars while a simplified Nancy Grace Roman Space Telescope passes; pick intentions (breath, stillness, body scan, loving-kindness, sleep) and each adds a layer to 432 → 528 Hz tones. *Study* opens a gothic reading room inspired by Suzzallo-Allen Library and Hogwarts (stained-glass windows, green lamps, floating candles) with mixable library sounds, alpha focus beats, a 25/50-minute focus timer and two Spotify study playlists. *Memory Boost* plays the "Brain" playlist, *Creativity* plays your creativity instrumental in-app, *Train Window* rides past four landscapes (lavender dusk, a mountain lake, snowy pines, a misty sunrise river) behind a gently bobbing carriage window, each with its own soundscape over the rails, and *Deep Sleep* plays delta tones.
 
 **Elements on every audio** (inspired by A Soft Murmur)
-- Every audio in the app (all library sounds, the frequency tracks, both Present scenes, Beat Lab and Sound Planets) has a small four-colour orb. Hover or tap it and 🪨 Earth, 💧 Water, 🌬️ Wind and 🔥 Fire bloom out; tap one to layer it on: off → soft → strong. Each audio remembers its own elements, which fade in when it plays and out when it stops. Elements are synthesised too ([lib/elements/fx.ts](lib/elements/fx.ts)).
+- Every audio in the app (all library sounds, the frequency tracks, both Soul scenes, Beat Lab and Sound Planets) has a small four-colour orb. Hover or tap it and 🪨 Earth, 💧 Water, 🌬️ Wind and 🔥 Fire bloom out; tap one to layer it on: off → soft → strong. Each audio remembers its own elements, which fade in when it plays and out when it stops. Elements are synthesised too ([lib/elements/fx.ts](lib/elements/fx.ts)).
 
 **Play: Bounce** (motion)
-- Glowing balls fan out from one focus of an ellipse, bounce off the glowing wall and all meet at the other focus at the same instant (every such path is exactly as long), doubling each time they meet. Every bounce plays a note (marimba, kalimba, music box or glass bells), and each ball can leave a line of light. Oval, circle or lens; tap to launch toward your finger. Paths are solved exactly, so thousands of balls stay in sync at 60 fps.
+- **Drag to aim** (a dashed line previews the exact path through both foci), **tap a ball to pop it**, **drag the wall to stretch** the ellipse, **tap the wall** to pluck it like a string. Glowing balls fan out from one focus of an ellipse, bounce off the glowing wall and all meet at the other focus at the same instant (every such path is exactly as long), doubling each time they meet. Every bounce plays a note (marimba, kalimba, music box or glass bells), and each ball can leave a line of light. Oval, circle or lens; tap to launch toward your finger. Paths are solved exactly, so thousands of balls stay in sync at 60 fps.
+
+**Your own tracks** (Water and Creativity)
+- Two music tracks play inside the app with Web Audio, no third-party player. They're commercial recordings, so they are **never committed or deployed**: locally they're read from `public/private-audio/` (git-ignored); on a phone, the first tap opens the file picker once and the track is kept on that device (IndexedDB). See [lib/tracks.ts](lib/tracks.ts).
+
+**Play: Space Lab** (kid-friendly sound plug-in)
+- Sixteen real space sounds: NASA Chandra X-ray Observatory sonifications (the galactic centre, the 2026 baby-star album: M82, Orion and Rho Ophiuchi, the Pillars of Creation, Cassiopeia A, the Crab Nebula, the Perseus black hole, M87, the Bullet Cluster, Stephan's Quintet, SN 1987A, the Cat's Eye, the Whirlpool, the Jellyfish Nebula and Tycho). Big preset buttons, a glowing orb that dances with the sound, and six big "magic buttons": Slow, Fast, Echo, Underwater, Robot and Backwards. Credit: NASA/CXC/SAO/K. Arcand, SYSTEM Sounds (M. Russo, A. Santaguida); NASA doesn't endorse this app.
+- **Star Coaster:** the coaster track *is* the sound: loud parts become hills, quiet parts valleys, and the cart rides along exactly as it plays. Tap Jump to grab stars, hold Boost to speed up (the sound speeds up too).
+
+**Learn: Wave Wheel**
+- A synthesizer learning wheel with tactile braille labels. Drag the outer ring to pick a waveform (sine, triangle, square, sawtooth, noise, pulse), the inner ring to pick a modulator (pitch LFO, volume LFO, delay/echo, distortion, auto pan), turn the centre knob for pitch (±12 semitones), and set the effect depth with the fader. Tap the knob to hear it. **Memory** plays a growing pattern of waves to copy; **Guess** plays a mystery wave to find on the wheel.
 
 **Play: Sound Planets** (for kids)
 - A circular take on a loop machine. Eight animal planets orbit a smiling sun; each one sings its note every time it crosses the ⭐ music line. Faster and slower orbits drift in and out of step, so kids *see* polyrhythms. Tap a planet to wake it up, tap the sun to play. Notes come from a pentatonic scale so everything sounds nice; pick from six sounds (bell, flute, beep, pluck, drum, shaker), a 🎲 chance to sing and a ✨ wiggle. **Surprise**, three ready-made songs, and **Record** to save your song (shares to Files on iPhone). Keys 1–8 wake planets on a keyboard.
@@ -209,7 +219,7 @@ A one-person project built with AI tools. I set the product direction, wrote the
 | **GitHub + `gh`** | Source of truth. Work lands on the `mess` branch, then merges to `main`. |
 | **Vercel** | Hosting and the API; every push to `main` deploys. |
 | **Claude API** | Inside the app: understands a photo or text, plans the searches, curates the playlist. |
-| **Web Audio API** | Every sound in Present, Beat Lab and Sound Planets is synthesised live (no audio files). |
+| **Web Audio API** | Every sound in Soul, Beat Lab and Sound Planets is synthesised live (no audio files). |
 | **TensorFlow.js** | Beat Lab's groove model, trained on the phone and saved in the browser. |
 | **three.js** | The crystal koi (with a swimming vertex shader). Beat Lab's ring started in 3D and moved to 2D canvas for speed. |
 | **Google AI Studio & Claude artifacts** | Prototypes: SoundPal (sound therapy) began in AI Studio; Beat Lab began as a Claude artifact. Both were ported in, fixed and adapted for iPhone. |
@@ -221,7 +231,7 @@ A one-person project built with AI tools. I set the product direction, wrote the
 
 ### Some of my prompts (real, lightly shortened)
 
-- "integrate the feature of soundpal folder onto melodrip" → Present (sound therapy).
+- "integrate the feature of soundpal folder onto melodrip" → Soul (sound therapy).
 - "copy this glowy fish, water lotus thing to add below make playlist button … as a gimmick to dive to other features" → the crystal-koi portal.
 - "copy this feature but make it circular make it easy and fun for kids" → Sound Planets.
 - "for all the audios … a little circle icon … 4 elements of earth soil, water, wind, fire inspiring from asoftmurmur.com" → element orbs on every audio.
@@ -248,12 +258,14 @@ A one-person project built with AI tools. I set the product direction, wrote the
 app/
   page.tsx                 iOS-style UI (Photo/Text toggle, results, save/copy)
   api/playlist/route.ts    the pipeline; streams progress as NDJSON
-  present/                 sound therapy: scenes, sound library; journey/ (train window), meditate/ (space), study/ (reading room)
-  bounce/                  Bounce: ellipse physics (exact), notes, light trails
+  soul/                    sound therapy: scenes, sound library; journey/ (train window), meditate/ (space), study/ (reading room)
+  bounce/                  Bounce: ellipse physics (exact), notes, light trails, touch play
+  lab/                     Space Lab (NASA sounds, magic buttons) and Star Coaster
+  wheel/                   Wave Wheel: synth learning wheel and memory games
   planets/                 Sound Planets, the kids' circular loop machine
   beats/                   Beat Lab: glow ring stage, step grid, groove model controls
   KoiPortal.tsx            "Dive deeper" koi pond under the Make Playlist button
-  WaterPlayer.tsx          the Water element: a looping YouTube clip
+  WaterPlayer.tsx          the Water element: an 8-bar loop of your water track
   ElementDial.tsx          the element orb (Earth / Water / Wind / Fire) used on every audio
   manifest.ts, icon.png    home-screen install; app icon and favicon (neon orb)
 lib/
@@ -268,11 +280,13 @@ lib/
   therapy/                 Web Audio engines for the bowl drone and ocean + lullaby; iOS audio helpers
   present/                 sound library: synth layers, catalogue by section, player
   planets/                 Sound Planets engine: looping voices, beat clock, recorder
+  space/                   space sounds catalogue + credit, Space Lab engine, galaxy backdrop
+  tracks.ts                your own tracks: device storage, local folder, sample-accurate loops
   elements/                element textures layered over any audio, remembered per audio
   koi/                     the crystal koi: model loading, swim shader, dive
   beatlab/                 drum synth + scheduler, groove model (TensorFlow.js, trained in a Web Worker), 2D glow ring, patterns
 data/lyrics-index.json     precomputed lyrics index
-public/logo.jpg            the Buddha artwork used by Present
+public/logo.jpg            the Buddha artwork used by Soul
 scripts/build_index.py     builds the index from the Kaggle CSV
 legacy/                    original 2024 Streamlit app (+ its requirements.txt), Colab notebook, report figures
 ```

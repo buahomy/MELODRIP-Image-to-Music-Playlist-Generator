@@ -377,14 +377,14 @@ export default function Home() {
 
       <h2 className="group-title">Feel, make &amp; play</h2>
       <nav className="features" aria-label="More in Melodrip">
-        <Link href="/present" className="feature-link">
+        <Link href="/soul" className="feature-link">
           <span className="feature-icon">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/logo.jpg" alt="" />
           </span>
           <span className="feature-text">
             <span className="feature-tag">Feel</span>
-            <span className="feature-title">Present</span>
+            <span className="feature-title">Soul</span>
             <span className="feature-sub">A train window, a meditation space among the stars, a reading room, and music for hard feelings</span>
           </span>
           <Chevron />
@@ -429,6 +429,24 @@ export default function Home() {
           </span>
           <Chevron />
         </Link>
+        <Link href="/lab" className="feature-link">
+          <span className="feature-icon galaxy" aria-hidden>🔭</span>
+          <span className="feature-text">
+            <span className="feature-tag">Play · space</span>
+            <span className="feature-title">Space Lab</span>
+            <span className="feature-sub">Real NASA space sounds, magic buttons and the Star Coaster</span>
+          </span>
+          <Chevron />
+        </Link>
+        <Link href="/wheel" className="feature-link">
+          <span className="feature-icon galaxy" aria-hidden>🎡</span>
+          <span className="feature-text">
+            <span className="feature-tag">Learn</span>
+            <span className="feature-title">Wave Wheel</span>
+            <span className="feature-sub">Hear every waveform, then play memory and guessing games</span>
+          </span>
+          <Chevron />
+        </Link>
         <Link href="/planets" className="feature-link">
           <span className="feature-icon planets" aria-hidden>🪐</span>
           <span className="feature-text">
@@ -440,7 +458,7 @@ export default function Home() {
         </Link>
       </nav>
 
-      <footer className="footnote">Playlists from TikTok, Last.fm, Genius, Deezer &amp; lyrics · curated by Claude<br />Present, Beat Lab &amp; Planets run entirely on your phone</footer>
+      <footer className="footnote">Playlists from TikTok, Last.fm, Genius, Deezer &amp; lyrics · curated by Claude<br />Soul, Beat Lab &amp; Planets run entirely on your phone</footer>
     </main>
   );
 }

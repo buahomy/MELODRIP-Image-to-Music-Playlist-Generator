@@ -79,7 +79,7 @@ export default function Study() {
       <ReadingRoom lit={playing} />
 
       <header className="st-nav">
-        <Link href="/present" className="st-back">‹ Present</Link>
+        <Link href="/soul" className="st-back">‹ Soul</Link>
         <ElementDial audioId="study-room" label="Reading room" size={30} />
       </header>
 

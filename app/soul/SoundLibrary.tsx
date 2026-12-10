@@ -5,12 +5,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ElementDial } from "@/app/ElementDial";
 import { ELEMENTS, elementFx, useElementActive } from "@/lib/elements/fx";
 import {
-  ACTIVITIES, FEELINGS, MOOD_COLORS, SECTIONS, recommend, sectionOf, spotifyEmbed, spotifyUrl, youtubeEmbed, type Sound,
+  ACTIVITIES, FEELINGS, MOOD_COLORS, SECTIONS, recommend, sectionOf, spotifyEmbed, spotifyUrl, type Sound,
 } from "@/lib/present/library";
 import { PresentPlayer } from "@/lib/present/player";
+import { hasTrack, pickTrack, TrackPlayer } from "@/lib/tracks";
 import { useWakeLock } from "@/lib/therapy/ios";
 
-// Present's audio hub: a mood board that points you to the right sound,
+// Soul's audio hub: a mood board that points you to the right sound,
 // frequencies for activities (with a study playlist), and the sound library.
 // One player and one now-playing dock serve all three. Every audio has an
 // element orb for layering Earth, Water, Wind or Fire on top.
@@ -19,11 +20,12 @@ const STORE = "melodrip-present-v1";
 type Saved = { levels: Record<string, number[]>; tunes: Record<string, number>; volume: number };
 type Current = { sound: Sound; where: string; key: string };
 const TIMERS = [0, 15, 30, 60];
-const isEmbed = (s: Sound) => !!(s.spotify || s.youtube);
+const isEmbed = (s: Sound) => !!s.spotify;
 
 export function SoundLibrary({ onOpenScene }: { onOpenScene: (s: "headache" | "sleep") => void }) {
   const router = useRouter();
   const player = useMemo(() => new PresentPlayer(), []);
+  const tracks = useMemo(() => new TrackPlayer(), []);
   const [current, setCurrent] = useState<Current | null>(null);
   const [playing, setPlaying] = useState(false);
   const [levels, setLevels] = useState<number[]>([]);
@@ -47,7 +49,10 @@ export function SoundLibrary({ onOpenScene }: { onOpenScene: (s: "headache" | "s
         player.setVolume(s.volume ?? 0.8);
       }
     } catch {}
-    return () => player.stop(0.4);
+    return () => {
+      player.stop(0.4);
+      tracks.stop(0.3);
+    };
   }, [player]);
 
   const persist = useCallback((next: Saved) => {
@@ -67,9 +72,24 @@ export function SoundLibrary({ onOpenScene }: { onOpenScene: (s: "headache" | "s
       }
       if (current?.key === key && playing) {
         player.stop();
+        tracks.stop();
         setPlaying(false);
         return;
       }
+      if (sound.track) {
+        // your own track, played in-app; the first time on a device, pick the file
+        const k = sound.track;
+        player.stop(0.3);
+        const go = () => {
+          void tracks.play(k).then((ok) => setPlaying(ok));
+          setCurrent({ sound, where, key });
+          setPlaying(true);
+        };
+        if (hasTrack(k)) go();
+        else void pickTrack(k).then((ok) => ok && go());
+        return;
+      }
+      tracks.stop();
       if (isEmbed(sound)) {
         // Spotify / YouTube play in their own embedded player, shown in the dock
         player.stop(0.3);
@@ -86,7 +106,7 @@ export function SoundLibrary({ onOpenScene }: { onOpenScene: (s: "headache" | "s
       setPlaying(true);
       if (timer) player.setSleepTimer(timer, () => { setPlaying(false); elementFx.fadeAll(); });
     },
-    [current, playing, player, router, saved, timer]
+    [current, playing, player, router, saved, timer, tracks]
   );
 
   /** Jump to a sound's tile in the library, glow it, and play it. */
@@ -104,6 +124,12 @@ export function SoundLibrary({ onOpenScene }: { onOpenScene: (s: "headache" | "s
 
   function togglePlay() {
     if (!current) return;
+    if (current.sound.track) {
+      if (playing) tracks.stop();
+      else void tracks.play(current.sound.track);
+      setPlaying(!playing);
+      return;
+    }
     if (isEmbed(current.sound)) {
       setPlaying(!playing); // closing the embed stops it
       if (!playing) setOpen(true);
@@ -230,7 +256,7 @@ export function SoundLibrary({ onOpenScene }: { onOpenScene: (s: "headache" | "s
                 <span className="pl-dock-name">{current.sound.name}</span>
                 <span className="pl-dock-sec">{current.where}{current.sound.headphones ? " · 🎧 headphones" : ""}</span>
               </span>
-              {!isEmbed(current.sound) && <span className="pl-dock-mix">{open ? "Done" : "Mix"}</span>}
+              {!isEmbed(current.sound) && !current.sound.track && <span className="pl-dock-mix">{open ? "Done" : "Mix"}</span>}
             </button>
             <ElementDial audioId={current.sound.id} label={current.sound.name} size={34} />
             <button className="pl-dock-play" onClick={togglePlay} aria-label={playing ? "Pause" : "Play"}>
@@ -240,22 +266,14 @@ export function SoundLibrary({ onOpenScene }: { onOpenScene: (s: "headache" | "s
 
           {isEmbed(current.sound) && playing && (
             <div className="pl-embed">
-              {current.sound.spotify ? (
-                <>
-                  <iframe key={current.sound.spotify} title={`${current.sound.name} on Spotify`} src={spotifyEmbed(current.sound.spotify)}
-                    height="152" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" />
-                  <a href={spotifyUrl(current.sound.spotify)} target="_blank" rel="noreferrer">Open in Spotify ›</a>
-                </>
-              ) : (
-                <iframe key={current.sound.youtube!.id} className="pl-embed-yt" title={`${current.sound.name} on YouTube`}
-                  src={youtubeEmbed(current.sound.youtube!.id, current.sound.youtube!.start)}
-                  allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen />
-              )}
+              <iframe key={current.sound.spotify} title={`${current.sound.name} on Spotify`} src={spotifyEmbed(current.sound.spotify!)}
+                height="152" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" />
+              <a href={spotifyUrl(current.sound.spotify!)} target="_blank" rel="noreferrer">Open in Spotify ›</a>
               <p className="pl-embed-note">Press play in the player. Tap the orb to layer Earth, Water, Wind or Fire on top.</p>
             </div>
           )}
 
-          {open && !isEmbed(current.sound) && (
+          {open && !isEmbed(current.sound) && !current.sound.track && (
             <div className="pl-mix">
               {current.sound.tune && (
                 <label className="pl-slider pl-tune">

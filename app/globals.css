@@ -1,5 +1,5 @@
 /* Melodrip theme: deep violet night, frosted-glass surfaces, a periwinkle-to-pink
-   glow. Always dark. Shared by every feature (playlists, Present, Beat Lab, Sound Planets). */
+   glow. Always dark. Shared by every feature (playlists, Soul, Beat Lab, Sound Planets). */
 :root {
   --navy: #0d0830;
   --ink: #f4f2ff;
@@ -882,6 +882,11 @@ select {
   background: #090a10;
   box-shadow: inset 0 0 0 1px rgba(255, 70, 190, 0.35);
 }
+.feature-icon.galaxy {
+  font-size: 28px;
+  background: radial-gradient(circle at 30% 30%, #ff8fd8 0 15%, #6a2fd0 55%, #160a3e 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 200, 240, 0.3);
+}
 .feature-icon.planets {
   font-size: 28px;
   background: radial-gradient(circle at 40% 35%, #ffc27a 0 18%, #ff8fd8 40%, #3a1f88 75%);
@@ -1059,16 +1064,16 @@ select {
   }
 }
 
-/* Water element: floating YouTube clip */
+/* Water element: asks for the track once, if it isn't on this device */
 .water-card {
   position: fixed;
   z-index: 900;
   left: max(12px, env(safe-area-inset-left));
   bottom: calc(env(safe-area-inset-bottom) + 96px);
-  width: 220px;
-  overflow: hidden;
+  width: 230px;
+  padding-bottom: 12px;
   border-radius: 16px;
-  background: rgba(20, 12, 60, 0.92);
+  background: rgba(20, 12, 60, 0.94);
   border: 1px solid rgba(106, 208, 255, 0.45);
   box-shadow: 0 12px 40px rgba(8, 3, 30, 0.6), 0 0 24px rgba(106, 208, 255, 0.3);
   -webkit-backdrop-filter: blur(14px);
@@ -1079,7 +1084,7 @@ select {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 6px 8px 6px 12px;
+  padding: 6px 8px 0 12px;
   font-family: var(--mono);
   font-size: 11px;
   color: #cdeeff;
@@ -1093,19 +1098,21 @@ select {
   color: #fff;
   cursor: pointer;
 }
-.water-video {
-  width: 220px;
-  height: 200px;
-}
-.water-video iframe {
-  display: block;
-  width: 100%;
-  height: 100%;
-  border: 0;
-}
 .water-tap {
   margin: 0;
-  padding: 6px 10px 8px;
+  padding: 6px 12px 8px;
   color: #cdeeff;
-  font-size: 11.5px;
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+.water-add {
+  margin: 0 12px;
+  width: calc(100% - 24px);
+  height: 40px;
+  border: 0;
+  border-radius: 12px;
+  background: linear-gradient(100deg, #6ad0ff, #8d94ff);
+  color: #0d0830;
+  font-weight: 700;
+  cursor: pointer;
 }

@@ -1,12 +1,13 @@
-// The Present sound library: wellbeing sounds grouped the way people look for
+// The Soul sound library: wellbeing sounds grouped the way people look for
 // them. Synthesised soundscapes (each layer gets its own slider) sit beside
-// hand-picked Spotify playlists and YouTube instrumentals, which people found
-// warmer than anything generated.
+// hand-picked Spotify playlists, which people found
+// warmer than anything generated, plus your own tracks played in-app.
 
 import {
   aeolian, bambooKnock, bells, binaural, birds, bowl, chant, drops, fire, heartbeat, isochronic, noise, pad,
   pureTone, purr, rush, shush, stream, thunder, underwater, waves, wind, womb, type Layer,
 } from "./synth";
+import type { TrackKey } from "@/lib/tracks";
 
 export type LayerDef = { name: string; layer: Layer; level: number };
 export type Tune = { label: string; min: number; max: number; step: number; value: number; unit: string };
@@ -19,7 +20,7 @@ export type Sound = {
   tune?: Tune; // one adjustable setting that rebuilds the sound
   build: (tune: number) => LayerDef[];
   spotify?: string; // a Spotify playlist id: plays in the embedded Spotify player instead of synthesis
-  youtube?: { id: string; start?: number }; // a YouTube video: plays in the embedded YouTube player
+  track?: TrackKey; // your own music track, played in-app (see lib/tracks.ts)
   page?: string; // an immersive page to open instead
 };
 export type Section = { id: string; title: string; blurb: string; emoji: string; sounds: Sound[]; scene?: "headache" | "sleep" };
@@ -144,11 +145,11 @@ const act = (id: string, title: string, purpose: string, band: string, emoji: st
 export const ACTIVITIES: Activity[] = [
   act("meditate", "Meditation", "Step into a quiet space among the stars", "432 → 528 Hz", "🧘",
     () => [L("432 Hz", pureTone(432), 0.55), L("528 Hz", pureTone(528), 0.4), L("Singing bowl", bowl(108), 0.25), L("Soft noise", noise("pink", { type: "lowpass", freq: 900 }), 0.15)],
-    { page: "/present/meditate" }),
-  act("focus", "Study", "A grand reading room to focus in", "Alpha · 8–12 Hz", "📖", () => [], { page: "/present/study", headphones: true }),
+    { page: "/soul/meditate" }),
+  act("focus", "Study", "A grand reading room to focus in", "Alpha · 8–12 Hz", "📖", () => [], { page: "/soul/study", headphones: true }),
   act("memory", "Memory Boost", "The \"Brain\" playlist for learning and recall", "Spotify", "🧠", () => [], { spotify: "649GtTDvKVAUMTCKoONsJ7" }),
-  act("create", "Creativity", "A rising, dreamy instrumental for ideas", "Past Life · instrumental", "🎨", () => [], { youtube: { id: "Mr3hfDrltqg" } }),
-  act("journey", "Train Window", "Watch the world go by: golden hour, still water, deep woods, quiet dawn", "4 scenes", "🚆", () => [], { page: "/present/journey" }),
+  act("create", "Creativity", "A rising, dreamy instrumental for ideas", "Instrumental", "🎨", () => [], { track: "creativity" }),
+  act("journey", "Train Window", "Watch the world go by: golden hour, still water, deep woods, quiet dawn", "4 scenes", "🚆", () => [], { page: "/soul/journey" }),
   act("sleep", "Deep Sleep", "Slow everything down for rest and recovery", "Delta · 0.5–4 Hz", "😴",
     () => [L("Delta 2 Hz binaural", binaural(110, 2), 0.45), L("Brown noise", noise("brown"), 0.45), L("Slow waves", waves(12), 0.25)], { headphones: true }),
 ];
@@ -165,9 +166,6 @@ export const LIBRARY_PLAYLIST = {
 };
 export const spotifyEmbed = (id: string) => `https://open.spotify.com/embed/playlist/${id}?utm_source=generator&theme=0`;
 export const spotifyUrl = (id: string) => `https://open.spotify.com/playlist/${id}`;
-export const youtubeEmbed = (id: string, start = 0) =>
-  `https://www.youtube-nocookie.com/embed/${id}?start=${start}&playsinline=1&rel=0&modestbranding=1`;
-
 // ======================= mood board =======================
 
 export type Feeling = { id: string; label: string; emoji: string; sounds: string[]; activity?: string };

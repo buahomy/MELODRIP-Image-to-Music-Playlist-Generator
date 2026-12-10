@@ -37,7 +37,7 @@ export default function Bounce() {
   const [running, setRunning] = useState(false);
   const opts = useRef({ shape, sound, lines, speed });
   opts.current = { shape, sound, lines, speed };
-  const api = useRef<{ launch: (aim?: number) => void; clearTrails: () => void } | null>(null);
+  const api = useRef<{ launch: (aim?: number, resetShape?: boolean) => void; clearTrails: () => void } | null>(null);
 
   useWakeLock(running);
   useElementActive("bounce", running);
@@ -49,7 +49,10 @@ export default function Bounce() {
     const wall = document.createElement("canvas"); // the glowing wall, drawn once per layout
     const tctx = trail.getContext("2d")!;
     let w = 0, h = 0, dpr = 1, scale = 1, cx = 0, cy = 0;
-    let E = ellipse(1, SHAPES.oval.ratio);
+    let ratio = SHAPES[opts.current.shape].ratio; // live: dragging the wall stretches it
+    let E = ellipse(1, ratio);
+    let drag: null | { kind: "aim" | "wall"; x0: number; y0: number; moved: boolean; aim: number } = null;
+    const sparks: { x: number; y: number; life: number; hue: number; ring?: boolean }[] = [];
     let balls: Ball[] = [];
     let s = 0; // distance along the current leg
     let from: 0 | 1 = 0;
@@ -106,7 +109,6 @@ export default function Bounce() {
       cv.height = trail.height = wall.height = Math.round(h * dpr);
       cx = w / 2;
       cy = h * 0.47;
-      const ratio = SHAPES[opts.current.shape].ratio;
       // the long axis runs up the screen on a phone, across on a computer
       const portrait = h > w;
       scale = portrait ? Math.min(h * 0.3, (w * 0.44) / ratio) : Math.min(w * 0.36, (h * 0.33) / ratio);
@@ -138,9 +140,10 @@ export default function Bounce() {
       const L = leg(E, from, th);
       return { th, L, px: L.fx, py: L.fy, hue: (idx / Math.max(1, n)) * 300, hit: false };
     };
-    const launch = (aim?: number) => {
+    const launch = (aim?: number, resetShape = false) => {
       audio();
       void ac!.resume();
+      if (resetShape) ratio = SHAPES[opts.current.shape].ratio;
       layout();
       from = 0;
       s = 0;
@@ -238,6 +241,47 @@ export default function Bounce() {
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.drawImage(wall, 0, 0);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      // aiming: show the exact path a ball would take, through both foci
+      if (drag?.kind === "aim") {
+        const L = leg(E, 0, drag.aim);
+        const pts = [toScreen(L.fx, L.fy), toScreen(L.hx, L.hy), toScreen(L.ox, L.oy)];
+        ctx.setLineDash([6, 6]);
+        ctx.strokeStyle = "rgba(255, 214, 102, 0.9)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(pts[0][0], pts[0][1]);
+        ctx.lineTo(pts[1][0], pts[1][1]);
+        ctx.lineTo(pts[2][0], pts[2][1]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = "#ffd666";
+        ctx.beginPath();
+        ctx.arc(pts[1][0], pts[1][1], 6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const sp = sparks[i];
+        sp.life -= dt * 1.8;
+        if (sp.life <= 0) {
+          sparks.splice(i, 1);
+          continue;
+        }
+        ctx.globalAlpha = sp.life;
+        ctx.strokeStyle = `hsl(${sp.hue} 100% 70%)`;
+        ctx.lineWidth = 3 * sp.life;
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, (sp.ring ? 10 : 6) + (1 - sp.life) * (sp.ring ? 50 : 28), 0, Math.PI * 2);
+        ctx.stroke();
+        if (!sp.ring) {
+          for (let k = 0; k < 6; k++) {
+            const a = (k / 6) * Math.PI * 2;
+            const d = 8 + (1 - sp.life) * 30;
+            ctx.fillStyle = `hsl(${sp.hue + k * 20} 100% 75%)`;
+            ctx.fillRect(sp.x + Math.cos(a) * d - 1.5, sp.y + Math.sin(a) * d - 1.5, 3, 3);
+          }
+        }
+        ctx.globalAlpha = 1;
+      }
       // foci
       flash = Math.max(0, flash - dt * 2.5);
       for (const [fx, fy] of E.c > 0 ? E.foci : [[0, 0] as [number, number]]) {
@@ -268,27 +312,105 @@ export default function Bounce() {
     };
     frame = requestAnimationFrame(draw);
 
-    const onTap = (e: PointerEvent) => {
+    // ---- touch: drag to aim, tap a ball to pop it, drag the wall to stretch it, tap the wall to pluck it ----
+    const local = (e: PointerEvent) => {
       const rect = cv.getBoundingClientRect();
-      const x = e.clientX - rect.left - cx, y = e.clientY - rect.top - cy;
-      // aim from the first focus toward the finger, in ellipse coordinates
-      const c = Math.cos(-rot), sn = Math.sin(-rot);
-      const ex = (x * c - y * sn) / scale, ey = (x * sn + y * c) / scale;
-      const [fx, fy] = E.foci[0];
-      launch(Math.atan2(ey - fy, ex - fx));
+      return { x: e.clientX - rect.left, y: e.clientY - rect.top };
     };
-    cv.addEventListener("pointerdown", onTap);
+    const toEllipse = (x: number, y: number) => {
+      const c = Math.cos(-rot), sn = Math.sin(-rot);
+      const dx = x - cx, dy = y - cy;
+      return { ex: (dx * c - dy * sn) / scale, ey: (dx * sn + dy * c) / scale };
+    };
+    const aimAt = (x: number, y: number) => {
+      const { ex, ey } = toEllipse(x, y);
+      const [fx, fy] = E.foci[0];
+      return Math.atan2(ey - fy, ex - fx);
+    };
+    const wallDistancePx = (x: number, y: number) => {
+      const { ex, ey } = toEllipse(x, y);
+      const r = Math.sqrt((ex * ex) / (E.a * E.a) + (ey * ey) / (E.b * E.b));
+      return Math.abs(r - 1) * Math.min(E.a, E.b) * scale;
+    };
+    const pluck = (x: number, y: number) => {
+      audio();
+      void ac!.resume();
+      const { ex, ey } = toEllipse(x, y);
+      const ang = Math.atan2(ey / E.b, ex / E.a);
+      note(Math.floor(((ang + Math.PI) / (Math.PI * 2)) * SCALE.length), 0.9, Math.max(-1, Math.min(1, ex)));
+      sparks.push({ x, y, life: 1, hue: 320, ring: true });
+    };
+    const onDown = (e: PointerEvent) => {
+      const { x, y } = local(e);
+      cv.setPointerCapture(e.pointerId);
+      if (wallDistancePx(x, y) < 22) {
+        drag = { kind: "wall", x0: x, y0: y, moved: false, aim: 0 };
+        return;
+      }
+      // pop the nearest ball under the finger
+      let best = -1, bestD = 26;
+      balls.forEach((b, i) => {
+        const [bx, by] = toScreen(b.px, b.py);
+        const d = Math.hypot(bx - x, by - y);
+        if (d < bestD) {
+          bestD = d;
+          best = i;
+        }
+      });
+      if (best >= 0 && balls.length > 0) {
+        const b = balls[best];
+        balls.splice(best, 1);
+        setCount(balls.length);
+        sparks.push({ x, y, life: 1, hue: b.hue });
+        note(5 + (best % 5), 1, 0);
+        if (!balls.length) setRunning(false);
+        return;
+      }
+      drag = { kind: "aim", x0: x, y0: y, moved: false, aim: aimAt(x, y) };
+    };
+    const onMove = (e: PointerEvent) => {
+      if (!drag) return;
+      const { x, y } = local(e);
+      if (Math.hypot(x - drag.x0, y - drag.y0) > 6) drag.moved = true;
+      if (drag.kind === "aim") drag.aim = aimAt(x, y);
+      else if (drag.moved) {
+        // stretch: keep the long axis, fit the short axis to the finger
+        const { ex, ey } = toEllipse(x, y);
+        const along = Math.min(0.95, Math.abs(ex));
+        ratio = Math.max(0.3, Math.min(1, Math.abs(ey) / Math.sqrt(1 - along * along)));
+        layout();
+        clearTrails();
+        balls = [];
+        setCount(0);
+      }
+    };
+    const onUp = (e: PointerEvent) => {
+      if (!drag) return;
+      const d = drag;
+      drag = null;
+      const { x, y } = local(e);
+      if (d.kind === "wall") {
+        if (d.moved) launch(0);
+        else pluck(x, y);
+      } else launch(d.aim);
+    };
+    cv.addEventListener("pointerdown", onDown);
+    cv.addEventListener("pointermove", onMove);
+    cv.addEventListener("pointerup", onUp);
+    cv.addEventListener("pointercancel", () => (drag = null));
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
-      cv.removeEventListener("pointerdown", onTap);
+      cv.removeEventListener("pointerdown", onDown);
+      cv.removeEventListener("pointermove", onMove);
+      cv.removeEventListener("pointerup", onUp);
       void ac?.close();
     };
   }, []);
 
   // changing the shape or lines restarts cleanly
   useEffect(() => {
-    if (running) api.current?.launch();
+    if (running) api.current?.launch(undefined, true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [shape]);
   useEffect(() => {
@@ -301,7 +423,7 @@ export default function Bounce() {
     setShape(shapes[Math.floor(Math.random() * shapes.length)]);
     setSound(sounds[Math.floor(Math.random() * sounds.length)]);
     setLines((["kept", "fade"] as LineMode[])[Math.floor(Math.random() * 2)]);
-    setTimeout(() => api.current?.launch(), 30);
+    setTimeout(() => api.current?.launch(undefined, true), 30);
   }
 
   return (
@@ -314,9 +436,10 @@ export default function Bounce() {
       <div className="bo-title" aria-live="polite">
         <h1>Do they all meet at one point?</h1>
         <p>{count.toLocaleString()} {count === 1 ? "ball" : "balls"}</p>
+        <span className="bo-help">Drag to aim · tap a ball to pop it · drag the wall to stretch · tap the wall to pluck</span>
       </div>
       {!running && (
-        <button className="bo-start" onClick={() => api.current?.launch()}>Tap anywhere to launch ✦</button>
+        <button className="bo-start" onClick={() => api.current?.launch()}>Drag to aim, let go to launch ✦</button>
       )}
       <div className="bo-panel">
         <div className="bo-row" role="group" aria-label="Shape">

@@ -60,6 +60,7 @@
   position: absolute;
   left: 50%;
   top: 47%;
+  pointer-events: none; /* a hint only: drags anywhere on the canvas aim */
   z-index: 2;
   transform: translate(-50%, -50%);
   padding: 12px 20px;
@@ -138,4 +139,14 @@
   background: linear-gradient(100deg, #ff2d75, #ffb03d, #3dd6ff) !important;
   border: 0 !important;
   font-weight: 600;
+}
+
+.bo-help {
+  display: block;
+  margin-top: 6px;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 11.5px;
+}
+.bo-canvas {
+  touch-action: none; /* the canvas is a game surface: drags aim and stretch instead of scrolling */
 }

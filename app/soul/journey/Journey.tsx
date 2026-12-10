@@ -102,7 +102,7 @@ export default function Journey() {
 
       <div className="jr-content">
         <nav className="jr-nav">
-          <Link href="/present" className="jr-logo">‹ <span className="serif">Melodrip</span></Link>
+          <Link href="/soul" className="jr-logo">‹ <span className="serif">Melodrip</span></Link>
           <div className="liquid-glass jr-pill">
             <ElementDial audioId="journey" label="Train window" size={28} />
             <button className="jr-sound" onClick={toggleSound} aria-pressed={playing}>

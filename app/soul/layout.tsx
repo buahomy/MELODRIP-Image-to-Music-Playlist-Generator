@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import "./present.css";
+import "./soul.css";
 
 export const metadata: Metadata = {
-  title: "Present · Melodrip",
+  title: "Soul · Melodrip",
   description: "Sound therapy: a singing bowl for headaches and an underwater lullaby for sleep.",
 };
 

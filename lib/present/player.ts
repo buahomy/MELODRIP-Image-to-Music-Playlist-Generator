@@ -1,4 +1,4 @@
-// Plays one Present soundscape at a time: builds its layers, gives each its own
+// Plays one Soul soundscape at a time: builds its layers, gives each its own
 // level, fades in and out, can slowly "drift" the mix so it never feels static,
 // and has a sleep timer. iPhone-safe (silent switch, resume after interruption).
 

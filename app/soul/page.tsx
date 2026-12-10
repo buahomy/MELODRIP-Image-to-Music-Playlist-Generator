@@ -6,7 +6,7 @@ import { BowlView } from "./BowlView";
 import { SeaView } from "./SeaView";
 import { SoundLibrary } from "./SoundLibrary";
 
-// Present: sound therapy. Two full-screen scenes (from SoundPal) and a library
+// Soul: sound therapy. Two full-screen scenes (from SoundPal) and a library
 // of therapy soundscapes grouped by what they help with.
 // The scene is kept in the URL hash so the phone's back gesture returns here.
 
@@ -51,7 +51,7 @@ export default function Present() {
           <img src="/logo.jpg" alt="" />
           <div>
             <h1>
-              <span className="serif glow-text">Present.</span>
+              <span className="serif glow-text">Soul.</span>
             </h1>
             <p>Be here now. Scenes and soundscapes for sleep, calm, focus and feeling better.</p>
           </div>

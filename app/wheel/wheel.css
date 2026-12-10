@@ -1,0 +1,286 @@
+/* Wave Wheel (/wheel): a synth learning wheel in a glittering galaxy. */
+.ww {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: calc(env(safe-area-inset-top) + 12px) max(16px, env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 24px) max(16px, env(safe-area-inset-left));
+  color: #fff;
+  overflow-x: hidden;
+}
+.ww > :not(.ww-bg) {
+  position: relative;
+  z-index: 1;
+  max-width: 1040px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.ww-bg {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.ww-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.ww-back {
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 15px;
+  text-decoration: none;
+}
+.ww-score {
+  color: #ffd666;
+  font-size: 18px;
+  font-weight: 800;
+}
+.ww-title {
+  margin: 12px 0;
+  font-size: 44px;
+  font-weight: 300;
+  letter-spacing: -0.035em;
+  text-align: center;
+}
+.ww-title .serif {
+  font-size: 1.1em;
+}
+.ww-modes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  max-width: 520px !important;
+  padding: 5px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 200, 240, 0.18);
+}
+.ww-modes button {
+  min-height: 50px;
+  border: 0;
+  border-radius: 16px;
+  background: none;
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ww-modes button[aria-selected="true"] {
+  background: linear-gradient(110deg, #8d94ff, #c070ff, #ff8fd8);
+  color: #fff;
+  box-shadow: 0 8px 24px rgba(200, 90, 255, 0.45);
+}
+
+/* phones: wheel, then info cards and a horizontal fader; computers: three columns like a plug-in */
+.ww-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-template-areas: "wheel" "info" "fader";
+  gap: 14px;
+  margin-top: 14px;
+}
+.ww-wheel-wrap {
+  grid-area: wheel;
+  display: flex;
+  justify-content: center;
+}
+.ww-wheel {
+  width: min(100%, 520px);
+  aspect-ratio: 1;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  filter: drop-shadow(0 0 30px rgba(190, 90, 255, 0.35));
+  cursor: grab;
+}
+.ww-seg path {
+  transition: fill-opacity 0.3s;
+}
+.ww-seg.lit path:first-child {
+  fill-opacity: 1;
+  filter: drop-shadow(0 0 16px #fff);
+}
+.ww-seg-name {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.ww-mod-name {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+.ww-ptr {
+  filter: drop-shadow(0 0 6px currentColor);
+}
+.ww-knob.on {
+  filter: drop-shadow(0 0 16px #ff8fd8);
+}
+.ww-knob-dot {
+  filter: drop-shadow(0 0 6px #7fd6ff);
+}
+.ww-knob-label {
+  font-size: 22px;
+  fill: rgba(255, 255, 255, 0.85);
+  pointer-events: none;
+}
+.ww-info {
+  grid-area: info;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.ww-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  overflow: hidden;
+  border-radius: 16px;
+  background: rgba(20, 10, 50, 0.6);
+  border: 1px solid rgba(255, 200, 240, 0.16);
+}
+.ww-card span {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(230, 220, 255, 0.55);
+}
+.ww-card strong {
+  font-family: var(--mono);
+  font-size: 22px;
+  letter-spacing: 0.04em;
+}
+.ww-card small {
+  font-size: 12px;
+  opacity: 0.6;
+}
+.ww-card i {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #7fd6ff, #ff8fd8);
+}
+.ww-fader {
+  grid-area: fader;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 20px;
+  background: rgba(20, 10, 50, 0.6);
+  border: 1px solid rgba(255, 200, 240, 0.16);
+}
+.ww-fader-label {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(230, 220, 255, 0.6);
+}
+.ww-fader button {
+  width: 48px;
+  height: 48px;
+  border: 1px solid rgba(255, 200, 240, 0.3);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.06);
+  color: #7fd6ff;
+  font-size: 24px;
+  cursor: pointer;
+}
+.ww-fader input {
+  flex: 1;
+  height: 36px;
+  accent-color: #ff8fd8;
+}
+.ww-fader-value {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 2px solid rgba(127, 214, 255, 0.5);
+  font-family: var(--mono);
+  color: #7fd6ff;
+}
+@media (min-width: 900px) {
+  .ww-layout {
+    grid-template-columns: 230px 1fr 90px;
+    grid-template-areas: "info wheel fader";
+    align-items: center;
+  }
+  .ww-info {
+    grid-template-columns: 1fr;
+  }
+  .ww-fader {
+    flex-direction: column;
+    height: 440px;
+    padding: 16px 8px;
+  }
+  .ww-fader input {
+    writing-mode: vertical-lr;
+    direction: rtl;
+    width: 36px;
+    height: auto;
+  }
+}
+.ww-msg {
+  min-height: 2.6em;
+  margin: 14px auto 0;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+}
+.ww-start {
+  display: block;
+  width: 100%;
+  max-width: 520px !important;
+  min-height: 64px;
+  margin-top: 6px;
+  border: 0;
+  border-radius: 22px;
+  background: linear-gradient(110deg, #8d94ff, #c070ff, #ff8fd8);
+  color: #fff;
+  font-size: 20px;
+  font-weight: 800;
+  box-shadow: 0 12px 30px rgba(200, 90, 255, 0.5);
+  cursor: pointer;
+}
+.ww-start:disabled {
+  opacity: 0.5;
+}
+.ww-status {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 18px;
+  margin-top: 18px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(230, 220, 255, 0.7);
+}
+.ww-status i {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 7px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 6px currentColor;
+}
+.ww-hint {
+  margin-top: 10px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  line-height: 1.6;
+  color: rgba(230, 220, 255, 0.45);
+  text-align: center;
+}

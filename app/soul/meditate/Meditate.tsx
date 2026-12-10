@@ -124,7 +124,7 @@ export default function Meditate() {
       </div>
 
       <header className="md-nav">
-        <Link href="/present" className="md-logo">‹ Present <span aria-hidden>✱</span></Link>
+        <Link href="/soul" className="md-logo">‹ Soul <span aria-hidden>✱</span></Link>
         <ElementDial audioId="meditate-space" label="Meditation space" size={30} />
       </header>
 
