@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Fira_Code, Instrument_Serif, Inter_Tight } from "next/font/google";
 import "./globals.css";
+import { WaterPlayer } from "./WaterPlayer";
 
 // Type: Inter Tight for UI and headlines, Instrument Serif italic for single
 // accent words, Fira Code for labels and numbers.
@@ -30,7 +31,10 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${sans.variable} ${serif.variable} ${mono.variable}`}>
-      <body>{children}</body>
+      <body>
+        {children}
+        <WaterPlayer />
+      </body>
     </html>
   );
 }

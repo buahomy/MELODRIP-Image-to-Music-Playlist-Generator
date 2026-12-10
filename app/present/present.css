@@ -1135,3 +1135,46 @@
 .fq-title {
   padding-right: 36px;
 }
+
+/* Spotify / YouTube items */
+.pl-src {
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.04em;
+}
+.pl-src-spotify {
+  background: rgba(30, 215, 96, 0.16);
+  color: var(--spotify);
+  border: 1px solid rgba(30, 215, 96, 0.35);
+}
+.pl-embed {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 4px 12px 14px;
+}
+.pl-embed iframe {
+  display: block;
+  width: 100%;
+  border: 0;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.25);
+}
+.pl-embed .pl-embed-yt {
+  aspect-ratio: 16 / 9;
+  height: auto;
+}
+.pl-embed a {
+  align-self: flex-end;
+  color: var(--spotify);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.pl-embed-note {
+  margin: 0;
+  color: var(--ink-3);
+  font-size: 12px;
+}

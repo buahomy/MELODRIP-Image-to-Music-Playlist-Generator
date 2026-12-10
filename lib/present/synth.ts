@@ -557,3 +557,45 @@ export const soil: Layer = (ctx, out, bank) => {
   });
   return () => { n.stop(); heave.stop(); crumble(); pebbles(); };
 };
+
+// ======================= scene textures =======================
+
+/** A train carriage: a low rolling rumble with the "clack-clack" of wheels over rail joints. */
+export const train: Layer = (ctx, out, bank) => {
+  const n = stereoNoise(ctx, bank, "brown");
+  const f = ctx.createBiquadFilter();
+  f.type = "lowpass"; f.frequency.value = 220; f.Q.value = 0.9;
+  const g = ctx.createGain();
+  g.gain.value = 0.55;
+  const sway = lfo(ctx, 0.23, 0.12, g.gain);
+  n.node.connect(f).connect(g).connect(out);
+  const clacks = every(ctx, () => rand(1.6, 1.9), (t) => {
+    for (const dt of [0, 0.13, 0.62, 0.75]) {
+      burst(ctx, bank, out, t + dt, { color: "pink", type: "bandpass", freq: rand(160, 240), q: 2, peak: 0.5, decay: 0.07, pan: dt < 0.5 ? -0.25 : 0.25 });
+      burst(ctx, bank, out, t + dt, { type: "highpass", freq: 2500, q: 0.7, peak: 0.06, decay: 0.02, pan: 0 });
+    }
+  });
+  return () => { n.stop(); sway.stop(); clacks(); };
+};
+
+/** Pages turning now and then at a nearby desk. */
+export const pageTurns: Layer = (ctx, out, bank) =>
+  scatter(ctx, 0.12, (t) => {
+    const pan = rand(-0.6, 0.6);
+    burst(ctx, bank, out, t, { color: "pink", type: "bandpass", freq: rand(2500, 4500), q: 0.8, peak: 0.12, attack: 0.08, decay: 0.25, pan });
+    burst(ctx, bank, out, t + 0.28, { type: "highpass", freq: 3000, q: 0.7, peak: 0.08, decay: 0.05, pan });
+  });
+
+/** Soft footsteps crossing a stone floor far away. */
+export const footsteps: Layer = (ctx, out, bank) =>
+  scatter(ctx, 0.05, (t) => {
+    const pan = rand(-0.9, 0.9);
+    const n = 5 + Math.floor(Math.random() * 6);
+    for (let k = 0; k < n; k++) {
+      burst(ctx, bank, out, t + k * rand(0.52, 0.6), { color: "pink", type: "bandpass", freq: rand(700, 1100), q: 1.5, peak: 0.09 * (1 - Math.abs(k - n / 2) / n), decay: 0.06, pan: pan * (1 - k / n) });
+    }
+  });
+
+/** A wall clock ticking once a second. */
+export const clockTick: Layer = (ctx, out) =>
+  every(ctx, () => 1, (t) => tone(ctx, out, t, { freq: 2400, type: "triangle", peak: 0.05, attack: 0.001, decay: 0.03, pan: 0.5 }));

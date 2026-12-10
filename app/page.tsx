@@ -385,7 +385,7 @@ export default function Home() {
           <span className="feature-text">
             <span className="feature-tag">Feel</span>
             <span className="feature-title">Present</span>
-            <span className="feature-sub">Soundscapes for sleep, calm, focus, tinnitus and low days</span>
+            <span className="feature-sub">A train window, a meditation space among the stars, a reading room, and music for hard feelings</span>
           </span>
           <Chevron />
         </Link>
@@ -408,6 +408,24 @@ export default function Home() {
             <span className="feature-tag">Make</span>
             <span className="feature-title">Beat Lab</span>
             <span className="feature-sub">Pop a glowing drum ring; an on-device AI fills in the groove</span>
+          </span>
+          <Chevron />
+        </Link>
+        <Link href="/bounce" className="feature-link">
+          <span className="feature-icon bounce" aria-hidden>
+            <svg width="36" height="36" viewBox="0 0 36 36">
+              <ellipse cx="18" cy="18" rx="15" ry="10" fill="none" stroke="#ff46be" strokeWidth="1.6" />
+              {[-0.6, -0.3, 0, 0.3, 0.6].map((a, k) => (
+                <line key={a} x1="7" y1="18" x2={18 + 15 * Math.cos(a + Math.PI / 2 - 1.57)} y2={18 + 10 * Math.sin(a)} stroke={["#ff2d75", "#ffb03d", "#ffe066", "#3dd6ff", "#a78bff"][k]} strokeWidth="1" />
+              ))}
+              <circle cx="7" cy="18" r="1.8" fill="#ffd666" />
+              <circle cx="29" cy="18" r="1.8" fill="#ffd666" />
+            </svg>
+          </span>
+          <span className="feature-text">
+            <span className="feature-tag">Play · motion</span>
+            <span className="feature-title">Bounce</span>
+            <span className="feature-sub">Glowing balls multiply, bounce and always meet again; every bounce is a note</span>
           </span>
           <Chevron />
         </Link>

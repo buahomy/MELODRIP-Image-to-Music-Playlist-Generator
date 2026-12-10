@@ -1,10 +1,11 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ElementDial } from "@/app/ElementDial";
 import { ELEMENTS, elementFx, useElementActive } from "@/lib/elements/fx";
 import {
-  ACTIVITIES, FEELINGS, MOOD_COLORS, SECTIONS, STUDY_PLAYLIST, recommend, sectionOf, type Sound,
+  ACTIVITIES, FEELINGS, MOOD_COLORS, SECTIONS, recommend, sectionOf, spotifyEmbed, spotifyUrl, youtubeEmbed, type Sound,
 } from "@/lib/present/library";
 import { PresentPlayer } from "@/lib/present/player";
 import { useWakeLock } from "@/lib/therapy/ios";
@@ -18,8 +19,10 @@ const STORE = "melodrip-present-v1";
 type Saved = { levels: Record<string, number[]>; tunes: Record<string, number>; volume: number };
 type Current = { sound: Sound; where: string; key: string };
 const TIMERS = [0, 15, 30, 60];
+const isEmbed = (s: Sound) => !!(s.spotify || s.youtube);
 
 export function SoundLibrary({ onOpenScene }: { onOpenScene: (s: "headache" | "sleep") => void }) {
+  const router = useRouter();
   const player = useMemo(() => new PresentPlayer(), []);
   const [current, setCurrent] = useState<Current | null>(null);
   const [playing, setPlaying] = useState(false);
@@ -56,9 +59,23 @@ export function SoundLibrary({ onOpenScene }: { onOpenScene: (s: "headache" | "s
 
   const start = useCallback(
     (sound: Sound, where: string, key: string) => {
+      if (sound.page) {
+        player.stop(0.3);
+        setPlaying(false);
+        router.push(sound.page);
+        return;
+      }
       if (current?.key === key && playing) {
         player.stop();
         setPlaying(false);
+        return;
+      }
+      if (isEmbed(sound)) {
+        // Spotify / YouTube play in their own embedded player, shown in the dock
+        player.stop(0.3);
+        setCurrent({ sound, where, key });
+        setPlaying(true);
+        setOpen(true);
         return;
       }
       const t = saved.tunes[sound.id] ?? sound.tune?.value ?? 0;
@@ -69,7 +86,7 @@ export function SoundLibrary({ onOpenScene }: { onOpenScene: (s: "headache" | "s
       setPlaying(true);
       if (timer) player.setSleepTimer(timer, () => { setPlaying(false); elementFx.fadeAll(); });
     },
-    [current, playing, player, saved, timer]
+    [current, playing, player, router, saved, timer]
   );
 
   /** Jump to a sound's tile in the library, glow it, and play it. */
@@ -87,6 +104,11 @@ export function SoundLibrary({ onOpenScene }: { onOpenScene: (s: "headache" | "s
 
   function togglePlay() {
     if (!current) return;
+    if (isEmbed(current.sound)) {
+      setPlaying(!playing); // closing the embed stops it
+      if (!playing) setOpen(true);
+      return;
+    }
     if (playing) {
       player.stop();
       setPlaying(false);
@@ -124,9 +146,9 @@ export function SoundLibrary({ onOpenScene }: { onOpenScene: (s: "headache" | "s
       <MoodBoard onPick={goTo} playingId={playing ? current?.sound.id : undefined} />
 
       {/* ---- frequencies for activities ---- */}
-      <h2 className="group-title" id="frequencies">Frequencies for what you&apos;re doing</h2>
+      <h2 className="group-title" id="frequencies">For what you&apos;re doing</h2>
       <p className="pl-intro">
-        Tones and brainwave bands people use to meditate, study, create and sleep. Brainwave beats work best with headphones.
+        Step into a scene to meditate, study or ride the train window, or play music picked for memory and creativity.
       </p>
       <div className="fq-grid">
         {ACTIVITIES.map((a) => {
@@ -138,20 +160,12 @@ export function SoundLibrary({ onOpenScene }: { onOpenScene: (s: "headache" | "s
                 <span className="fq-band">{a.band}</span>
                 <span className="fq-title">{a.title}</span>
                 <span className="fq-purpose">{a.purpose}</span>
-                <span className="fq-play" aria-hidden>{isOn(key) ? <Eq /> : "▶"}</span>
+                <span className="fq-play" aria-hidden>{isOn(key) ? <Eq /> : a.sound.page ? "›" : "▶"}</span>
               </button>
               <span className="fq-dial"><ElementDial audioId={a.sound.id} label={a.title} size={26} /></span>
             </div>
           );
         })}
-      </div>
-      <div className="fq-playlist">
-        <div className="fq-playlist-head">
-          <span className="eyebrow">Study playlist · Spotify</span>
-          <a href={STUDY_PLAYLIST.url} target="_blank" rel="noreferrer">Open in Spotify ›</a>
-        </div>
-        <iframe title={`${STUDY_PLAYLIST.title} playlist on Spotify`} src={STUDY_PLAYLIST.embed} loading="lazy" height="352"
-          allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" />
       </div>
       <p className="group-footer">
         Frequency effects come from sound-healing traditions and early research and vary from person to person.
@@ -183,7 +197,8 @@ export function SoundLibrary({ onOpenScene }: { onOpenScene: (s: "headache" | "s
                   <button className="pl-tile-main" onClick={() => start(sound, section.title, key)} aria-pressed={active && playing}>
                     <span className="pl-tile-top">
                       <span className="pl-tile-emoji" aria-hidden>{sound.emoji}</span>
-                      {active && playing ? <Eq /> : sound.headphones ? <span className="pl-badge" title="Best with headphones">🎧</span> : null}
+                      {active && playing ? <Eq /> : sound.spotify ? <span className="pl-src pl-src-spotify">Spotify</span>
+                        : sound.headphones ? <span className="pl-badge" title="Best with headphones">🎧</span> : null}
                     </span>
                     <span className="pl-tile-name">{sound.name}</span>
                     <span className="pl-tile-blurb">{sound.blurb}</span>
@@ -215,7 +230,7 @@ export function SoundLibrary({ onOpenScene }: { onOpenScene: (s: "headache" | "s
                 <span className="pl-dock-name">{current.sound.name}</span>
                 <span className="pl-dock-sec">{current.where}{current.sound.headphones ? " · 🎧 headphones" : ""}</span>
               </span>
-              <span className="pl-dock-mix">{open ? "Done" : "Mix"}</span>
+              {!isEmbed(current.sound) && <span className="pl-dock-mix">{open ? "Done" : "Mix"}</span>}
             </button>
             <ElementDial audioId={current.sound.id} label={current.sound.name} size={34} />
             <button className="pl-dock-play" onClick={togglePlay} aria-label={playing ? "Pause" : "Play"}>
@@ -223,7 +238,24 @@ export function SoundLibrary({ onOpenScene }: { onOpenScene: (s: "headache" | "s
             </button>
           </div>
 
-          {open && (
+          {isEmbed(current.sound) && playing && (
+            <div className="pl-embed">
+              {current.sound.spotify ? (
+                <>
+                  <iframe key={current.sound.spotify} title={`${current.sound.name} on Spotify`} src={spotifyEmbed(current.sound.spotify)}
+                    height="152" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" />
+                  <a href={spotifyUrl(current.sound.spotify)} target="_blank" rel="noreferrer">Open in Spotify ›</a>
+                </>
+              ) : (
+                <iframe key={current.sound.youtube!.id} className="pl-embed-yt" title={`${current.sound.name} on YouTube`}
+                  src={youtubeEmbed(current.sound.youtube!.id, current.sound.youtube!.start)}
+                  allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen />
+              )}
+              <p className="pl-embed-note">Press play in the player. Tap the orb to layer Earth, Water, Wind or Fire on top.</p>
+            </div>
+          )}
+
+          {open && !isEmbed(current.sound) && (
             <div className="pl-mix">
               {current.sound.tune && (
                 <label className="pl-slider pl-tune">

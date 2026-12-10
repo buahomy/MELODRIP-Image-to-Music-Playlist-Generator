@@ -4,15 +4,20 @@
 // Runs in its own AudioContext so it works alongside every feature's engine.
 
 import { useEffect, useState } from "react";
-import { combine, drops, fire, NoiseBank, soil, stream, wind, type Layer, type Stop } from "@/lib/present/synth";
+import { fire, NoiseBank, soil, wind, type Layer, type Stop } from "@/lib/present/synth";
 import { resumeOnReturn, setPlaybackAudioSession } from "@/lib/therapy/ios";
 
 export type ElementId = "earth" | "water" | "wind" | "fire";
 export type ElementMix = Record<ElementId, number>; // 0 off, 0.5 soft, 1 strong
 
+// Water is a music clip rather than a synthesised texture: 0:12–0:27 of the
+// "How You Like That" instrumental, looped by the YouTube player (WaterPlayer.tsx).
+export const WATER_CLIP = { id: "ueE6uWPbo9Q", start: 12, end: 27, title: "How You Like That (instrumental)" };
+const silent: Layer = () => () => {};
+
 export const ELEMENTS: { id: ElementId; name: string; emoji: string; color: string; layer: Layer }[] = [
   { id: "earth", name: "Earth", emoji: "🪨", color: "#c99a6b", layer: soil },
-  { id: "water", name: "Water", emoji: "💧", color: "#6ad0ff", layer: combine(stream, drops(14)) },
+  { id: "water", name: "Water", emoji: "💧", color: "#6ad0ff", layer: silent },
   { id: "wind", name: "Wind", emoji: "🌬️", color: "#cfe0ff", layer: wind(480) },
   { id: "fire", name: "Fire", emoji: "🔥", color: "#ff8a4c", layer: fire },
 ];
@@ -28,6 +33,10 @@ class ElementFx {
   private prefs: Record<string, ElementMix> = {};
   private loaded = false;
   active: string | null = null;
+  /** Water clip level wanted right now (0 = stopped): the playing audio's mix, or a short preview. */
+  water = 0;
+  private waterPreview = 0;
+  private waterTimer = 0;
   private listeners = new Set<() => void>();
 
   private load() {
@@ -101,13 +110,23 @@ class ElementFx {
     return this.active ? this.mix(this.active)[el] : 0;
   }
 
+  private updateWater() {
+    const w = this.waterPreview || (this.active ? this.mix(this.active).water : 0);
+    if (w !== this.water) {
+      this.water = w;
+      this.emit();
+    }
+  }
+
   private apply(fade = 1.2) {
+    this.updateWater();
     if (!this.ctx) return;
     void this.ctx.resume();
     for (const e of ELEMENTS) this.level(e.id, this.target(e.id), fade);
   }
 
   private level(el: ElementId, level: number, fade: number) {
+    if (el === "water") return; // the YouTube clip, handled by WaterPlayer
     const c = this.ctx!;
     let node = this.live.get(el);
     if (level > 0 && !node) {
@@ -134,6 +153,17 @@ class ElementFx {
   }
 
   private preview(el: ElementId, level: number) {
+    if (el === "water") {
+      // the clip is longer than a texture, so preview the whole 15 s loop once
+      this.waterPreview = level;
+      this.updateWater();
+      clearTimeout(this.waterTimer);
+      this.waterTimer = window.setTimeout(() => {
+        this.waterPreview = 0;
+        this.updateWater();
+      }, 15000);
+      return;
+    }
     this.ensure();
     void this.ctx!.resume();
     this.level(el, level, 0.3);
@@ -142,9 +172,18 @@ class ElementFx {
   }
 
   /** Fade every element out (e.g. when a sleep timer ends). */
+  /** Turn the Water clip off (for the playing audio, and any preview). */
+  stopWater() {
+    this.waterPreview = 0;
+    if (this.active && this.mix(this.active).water) this.set(this.active, "water", 0);
+    this.updateWater();
+  }
+
   fadeAll(seconds = 8) {
     this.active = null;
     if (this.ctx) for (const e of ELEMENTS) this.level(e.id, 0, seconds);
+    this.waterPreview = 0;
+    this.updateWater();
     this.emit();
   }
 }
